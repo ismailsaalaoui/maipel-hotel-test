@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Maipel Life Hotel — Kitchen Assistant Acceptance Test</title>
+  <style>
+    :root {
+      --bg: #f8f6f2;
+      --surface: #ffffff;
+      --surface-muted: #f2efe9;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --border: #e7e2d8;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --shadow: 0 10px 30px -10px rgba(28, 25, 23, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header / Brand */
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #292524, #44403c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fbbf24;
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    /* Badges & Info Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+
+    @media (min-width: 560px) {
+      .info-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .info-box {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .info-box-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .info-box-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.15);
+    }
+
+    .error-text {
+      color: var(--danger);
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      min-height: 46px;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-muted);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e7e2d8;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #166534;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Quiz Top Bar */
+    .quiz-topbar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px -8px rgba(28, 25, 23, 0.1);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-counter {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .timer-pill.urgent {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Question Card */
+    .category-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: var(--text);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.97rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-height: 52px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover {
+      border-color: #d6cfc2;
+      background: #fcfaf7;
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .option-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface-muted);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .quiz-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Question Navigator Dots */
+    .nav-panel {
+      margin-top: 14px;
+    }
+
+    .nav-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .nav-grid {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
+    }
+
+    .nav-dot {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .nav-dot.answered {
+      background: var(--accent-soft);
+      border-color: #f59e0b;
+      color: var(--accent-hover);
+    }
+
+    .nav-dot.current {
+      border: 2px solid var(--text);
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    /* Results Screen */
+    .result-hero {
+      text-align: center;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .status-pass {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-fail {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .score-big {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .score-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .cat-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .cat-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .cat-bar-track {
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .result-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .result-buttons .btn {
+      flex: 1 1 180px;
+    }
+
+    /* Review Section */
+    .review-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfaf7;
+    }
+
+    .review-item.correct {
+      border-left: 4px solid var(--success);
+    }
+
+    .review-item.incorrect {
+      border-left: 4px solid var(--danger);
+    }
+
+    .review-q {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .review-meta {
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+
+    .review-exp {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 420px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c1917;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- START SCREEN -->
+    <section id="start-screen" class="card">
+      <div class="brand-header">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/>
+            <line x1="6" y1="17" x2="18" y2="17"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">The Maipel Life Hotel</h1>
+          <p class="brand-subtitle">Culinary Department • Kitchen Assistant Acceptance Test</p>
+        </div>
+      </div>
+
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        Welcome to the official Kitchen Assistant assessment for <strong>The Maipel Life Hotel</strong>.
+        This test evaluates your readiness in food hygiene, knife handling, kitchen safety, and fundamental cooking techniques.
+      </p>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="info-box-value">20</div>
+          <div class="info-box-label">Questions</div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-value">20 min</div>
+          <div class="info-box-label">Time Limit</div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-value">70%</div>
+          <div class="info-box-label">Pass Score (14/20)</div>
+        </div>
+        <div class="info-box">
+          <div class="info-box-value">English</div>
+          <div class="info-box-label">Language</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="candidate-name" class="form-label">Full Name *</label>
+        <input id="candidate-name" type="text" class="form-input" placeholder="Enter your full name" autocomplete="name" />
+        <p id="name-error" class="error-text hidden">Please enter your full name to start the test.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="candidate-contact" class="form-label">Phone or Email (Optional)</label>
+        <input id="candidate-contact" type="text" class="form-input" placeholder="e.g. +216 ... or name@email.com" />
+      </div>
+
+      <button id="start-btn" type="button" class="btn btn-primary btn-full">Start Acceptance Test</button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quiz-screen" class="hidden">
+      <div class="quiz-topbar">
+        <div class="topbar-row">
+          <div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">The Maipel Life Hotel</div>
+            <div id="question-counter" class="q-counter">Question 1 of 20</div>
+          </div>
+          <div id="timer-pill" class="timer-pill">
+            <span>⏱</span>
+            <span id="timer-display">20:00</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span id="question-category" class="category-badge">Category</span>
+        <h2 id="question-text" class="question-text">Question text</h2>
+        <div id="options-list" class="options-list"></div>
+
+        <div class="quiz-actions">
+          <button id="prev-btn" type="button" class="btn btn-secondary">Previous</button>
+          <div style="display: flex; gap: 8px;">
+            <button id="next-btn" type="button" class="btn btn-primary">Next</button>
+            <button id="submit-btn" type="button" class="btn btn-success hidden">Submit Test</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card nav-panel">
+        <div class="nav-header">
+          <span>Question Navigator</span>
+          <span id="answered-count">0 / 20 answered</span>
+        </div>
+        <div id="nav-grid" class="nav-grid"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section id="results-screen" class="card hidden">
+      <div class="result-hero">
+        <div id="result-badge" class="status-badge status-pass">PASSED</div>
+        <div id="result-score" class="score-big">0 / 20 (0%)</div>
+        <div id="result-meta" class="score-sub">Candidate • Time Taken</div>
+      </div>
+
+      <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 10px;">Performance by Category</h3>
+      <div id="category-breakdown" class="cat-breakdown"></div>
+
+      <div class="result-buttons">
+        <button id="copy-result-btn" type="button" class="btn btn-primary">Copy Result Summary</button>
+        <button id="retake-btn" type="button" class="btn btn-secondary">Retake Test</button>
+      </div>
+
+      <div class="review-header">
+        <h3 style="font-size: 1rem; font-weight: 700;">Answer Review</h3>
+        <div class="filter-group">
+          <button id="filter-all" type="button" class="filter-btn active">All (20)</button>
+          <button id="filter-wrong" type="button" class="filter-btn">Incorrect Only</button>
+        </div>
+      </div>
+      <div id="review-list" class="review-list"></div>
+    </section>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 class="modal-title">Submit Acceptance Test?</h3>
+      <p id="confirm-modal-body" class="modal-body">Are you sure you want to submit your answers?</p>
+      <div class="modal-actions">
+        <button id="modal-cancel-btn" type="button" class="btn btn-secondary">Review Answers</button>
+        <button id="modal-confirm-btn" type="button" class="btn btn-success">Submit Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden">Copied to clipboard</div>
+
+  <script>
+    const QUESTIONS = [
+      // Food Safety & Hygiene (5)
+      {
+        id: 1,
+        category: "Food Safety & Hygiene",
+        question: "What is the 'Temperature Danger Zone' where harmful bacteria multiply most rapidly in food?",
+        options: [
+          "0°C to 4°C (32°F to 40°F)",
+          "4°C to 60°C (40°F to 140°F)",
+          "65°C to 85°C (149°F to 185°F)",
+          "-18°C to 0°C (0°F to 32°F)"
+        ],
+        answer: 1,
+        explanation: "Bacteria grow fastest between 4°C and 60°C (40°F–140°F). Perishable foods should not stay in this range for more than 2 hours."
+      },
+      {
+        id: 2,
+        category: "Food Safety & Hygiene",
+        question: "In a standard color-coded kitchen system, which chopping board is used for raw poultry?",
+        options: ["Green", "Blue", "Yellow", "White"],
+        answer: 2,
+        explanation: "Yellow boards are designated for raw poultry (red for raw meat, blue for raw fish, green for produce, white for dairy/bakery)."
+      },
+      {
+        id: 3,
+        category: "Food Safety & Hygiene",
+        question: "What does the inventory rule 'FIFO' stand for in a hotel kitchen?",
+        options: [
+          "Fast In, Fast Out",
+          "First In, First Out",
+          "Fresh Ingredients For Ordering",
+          "Freeze Immediately For Overnight"
+        ],
+        answer: 1,
+        explanation: "First In, First Out ensures older stock is used before newer deliveries to prevent spoilage and waste."
+      },
+      {
+        id: 4,
+        category: "Food Safety & Hygiene",
+        question: "How long should you scrub your hands with soap and warm water before handling food?",
+        options: ["At least 5 seconds", "At least 10 seconds", "At least 20 seconds", "At least 60 seconds"],
+        answer: 2,
+        explanation: "Food safety guidelines require scrubbing hands thoroughly with soap and warm water for at least 20 seconds."
+      },
+      {
+        id: 5,
+        category: "Food Safety & Hygiene",
+        question: "Where should raw meat and poultry be stored inside a commercial walk-in refrigerator?",
+        options: [
+          "On the top shelf above salads",
+          "On the middle shelf next to dairy",
+          "On the bottom shelf below ready-to-eat foods",
+          "In the refrigerator door"
+        ],
+        answer: 2,
+        explanation: "Storing raw meat on the bottom shelf prevents juices from dripping onto ready-to-eat items."
+      },
+
+      // Knife Skills & Prep (5)
+      {
+        id: 6,
+        category: "Knife Skills & Prep",
+        question: "Which classic French knife cut produces very small, uniform cubes (about 3 mm × 3 mm)?",
+        options: ["Brunoise", "Chiffonade", "Batonnet", "Paysanne"],
+        answer: 0,
+        explanation: "Brunoise is a fine dice (approx. 3 mm cubes), typically made by dicing julienne strips."
+      },
+      {
+        id: 7,
+        category: "Knife Skills & Prep",
+        question: "Which knife is best suited for peeling, trimming, and detailed garnishing?",
+        options: ["Bread knife", "Cleaver", "Paring knife", "Boning knife"],
+        answer: 2,
+        explanation: "A paring knife has a short, nimble blade ideal for precision tasks like peeling and trimming."
+      },
+      {
+        id: 8,
+        category: "Knife Skills & Prep",
+        question: "What is the safest hand position for your guiding (non-knife) hand when chopping vegetables?",
+        options: [
+          "Flat palm pressed on the food",
+          "The 'claw' grip with fingertips tucked inward",
+          "Fingers spread wide to hold the board",
+          "Holding the tip of the blade"
+        ],
+        answer: 1,
+        explanation: "The claw grip tucks fingertips away from the blade while using knuckles as a guide."
+      },
+      {
+        id: 9,
+        category: "Knife Skills & Prep",
+        question: "What does the culinary cut 'Julienne' look like?",
+        options: [
+          "Thick round slices",
+          "Thin, matchstick-like strips",
+          "Roughly torn herb leaves",
+          "Large 2 cm cubes"
+        ],
+        answer: 1,
+        explanation: "Julienne cuts ingredients into thin, uniform matchstick strips (about 3 mm × 3 mm × 5 cm)."
+      },
+      {
+        id: 10,
+        category: "Knife Skills & Prep",
+        question: "Why is a sharp chef's knife safer to use than a dull knife?",
+        options: [
+          "It requires less force and is less likely to slip",
+          "It cannot cut skin",
+          "It never needs cleaning",
+          "It bends instead of breaking"
+        ],
+        answer: 0,
+        explanation: "Dull knives require excessive pressure and easily slip off food, causing accidents."
+      },
+
+      // Kitchen Operations & Equipment (5)
+      {
+        id: 11,
+        category: "Kitchen Operations & Equipment",
+        question: "What does the French phrase 'Mise en place' mean in a professional kitchen?",
+        options: [
+          "Clean the floor after service",
+          "Everything in its place (prepping and organizing before cooking)",
+          "Cook at the highest heat",
+          "Serve dessert first"
+        ],
+        answer: 1,
+        explanation: "Mise en place means having all ingredients measured, cut, and arranged before service begins."
+      },
+      {
+        id: 12,
+        category: "Kitchen Operations & Equipment",
+        question: "What is a 'bain-marie' primarily used for in a hotel kitchen?",
+        options: [
+          "Deep-frying potatoes",
+          "Gently heating or holding sauces and delicate foods over hot water",
+          "Grilling steaks over charcoal",
+          "Chilling desserts rapidly"
+        ],
+        answer: 1,
+        explanation: "A bain-marie uses a hot water bath to keep foods warm or cook delicate items evenly without scorching."
+      },
+      {
+        id: 13,
+        category: "Kitchen Operations & Equipment",
+        question: "If a small grease fire starts in a frying pan, what is the correct immediate action?",
+        options: [
+          "Pour cold water into the pan",
+          "Carry the flaming pan outside",
+          "Turn off the heat and smother it with a metal lid or fire blanket",
+          "Blow on the flames"
+        ],
+        answer: 2,
+        explanation: "Never use water on a grease fire—it spreads burning oil. Cut the heat and smother the oxygen with a metal lid or fire blanket."
+      },
+      {
+        id: 14,
+        category: "Kitchen Operations & Equipment",
+        question: "What is the main purpose of a kitchen mandoline?",
+        options: [
+          "Grinding meat",
+          "Slicing fruits and vegetables into fast, uniform thicknesses",
+          "Whisking egg whites",
+          "Measuring liquid volume"
+        ],
+        answer: 1,
+        explanation: "A mandoline produces paper-thin or uniform slices quickly; always use the hand guard."
+      },
+      {
+        id: 15,
+        category: "Kitchen Operations & Equipment",
+        question: "What should you call out when walking behind a teammate carrying a hot pan or sharp knife?",
+        options: [
+          "'Excuse me later!'",
+          "'Behind!' (and 'Corner!' at blind turns)",
+          "Nothing, just walk quietly",
+          "'Order up!'"
+        ],
+        answer: 1,
+        explanation: "Clear verbal cues like 'Behind!' and 'Corner!' prevent collisions and burns in busy kitchens."
+      },
+
+      // Cooking Techniques & Terminology (5)
+      {
+        id: 16,
+        category: "Cooking Techniques & Terminology",
+        question: "What does 'blanching' green vegetables involve?",
+        options: [
+          "Roasting them in oil for 1 hour",
+          "Briefly boiling them, then plunging them into an ice-water bath",
+          "Freezing them raw",
+          "Steaming them without water"
+        ],
+        answer: 1,
+        explanation: "Blanching and shocking in ice water sets bright color, softens texture slightly, and stops cooking immediately."
+      },
+      {
+        id: 17,
+        category: "Cooking Techniques & Terminology",
+        question: "What two ingredients make up a classic 'roux' used to thicken sauces?",
+        options: [
+          "Sugar and water",
+          "Equal parts fat (usually butter) and flour",
+          "Milk and vinegar",
+          "Egg yolk and lemon juice"
+        ],
+        answer: 1,
+        explanation: "A roux is cooked from equal weights of fat and flour, forming the base for sauces like béchamel and velouté."
+      },
+      {
+        id: 18,
+        category: "Cooking Techniques & Terminology",
+        question: "When pasta is cooked 'al dente', how should it feel?",
+        options: [
+          "Completely soft and mushy",
+          "Crunchy and raw in the center",
+          "Tender yet still slightly firm to the bite",
+          "Cold and dry"
+        ],
+        answer: 2,
+        explanation: "Al dente ('to the tooth') means cooked through while retaining a slight, pleasant firmness."
+      },
+      {
+        id: 19,
+        category: "Cooking Techniques & Terminology",
+        question: "What is the key difference between simmering and boiling?",
+        options: [
+          "Simmering uses oil; boiling uses water",
+          "Simmering is gentle with small bubbles below boiling; boiling is vigorous at 100°C (212°F)",
+          "Simmering is colder than room temperature",
+          "There is no difference"
+        ],
+        answer: 1,
+        explanation: "Simmering (around 85°C–95°C) gently cooks stocks and stews without breaking delicate ingredients."
+      },
+      {
+        id: 20,
+        category: "Cooking Techniques & Terminology",
+        question: "What does 'deglazing' a pan mean?",
+        options: [
+          "Washing the pan with soap",
+          "Adding liquid (like stock or wine) to a hot pan to dissolve flavorful browned bits",
+          "Coating a cake with sugar",
+          "Removing ice from a freezer"
+        ],
+        answer: 1,
+        explanation: "Deglazing lifts the caramelized fond from the bottom of the pan to build rich pan sauces."
+      }
+    ];
+
+    const TOTAL_SECONDS = 20 * 60;
+    const PASS_SCORE = 14;
+    const LETTERS = ["A", "B", "C", "D"];
+
+    const state = {
+      candidateName: "",
+      candidateContact: "",
+      currentIndex: 0,
+      answers: Array(QUESTIONS.length).fill(null),
+      secondsLeft: TOTAL_SECONDS,
+      timerId: null,
+      startedAt: null,
+      finishedSecondsUsed: 0,
+      reviewFilter: "all"
+    };
+
+    // Elements
+    const startScreen = document.getElementById("start-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultsScreen = document.getElementById("results-screen");
+
+    const nameInput = document.getElementById("candidate-name");
+    const contactInput = document.getElementById("candidate-contact");
+    const nameError = document.getElementById("name-error");
+    const startBtn = document.getElementById("start-btn");
+
+    const questionCounter = document.getElementById("question-counter");
+    const timerPill = document.getElementById("timer-pill");
+    const timerDisplay = document.getElementById("timer-display");
+    const progressFill = document.getElementById("progress-fill");
+    const questionCategory = document.getElementById("question-category");
+    const questionText = document.getElementById("question-text");
+    const optionsList = document.getElementById("options-list");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const submitBtn = document.getElementById("submit-btn");
+    const answeredCount = document.getElementById("answered-count");
+    const navGrid = document.getElementById("nav-grid");
+
+    const resultBadge = document.getElementById("result-badge");
+    const resultScore = document.getElementById("result-score");
+    const resultMeta = document.getElementById("result-meta");
+    const categoryBreakdown = document.getElementById("category-breakdown");
+    const copyResultBtn = document.getElementById("copy-result-btn");
+    const retakeBtn = document.getElementById("retake-btn");
+    const filterAllBtn = document.getElementById("filter-all");
+    const filterWrongBtn = document.getElementById("filter-wrong");
+    const reviewList = document.getElementById("review-list");
+
+    const confirmModal = document.getElementById("confirm-modal");
+    const confirmModalBody = document.getElementById("confirm-modal-body");
+    const modalCancelBtn = document.getElementById("modal-cancel-btn");
+    const modalConfirmBtn = document.getElementById("modal-confirm-btn");
+    const toastEl = document.getElementById("toast");
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      setTimeout(() => {
+        toastEl.classList.add("hidden");
+      }, 2400);
+    }
+
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        state.secondsLeft -= 1;
+        timerDisplay.textContent = formatTime(Math.max(0, state.secondsLeft));
+        if (state.secondsLeft <= 120) {
+          timerPill.classList.add("urgent");
+        }
+        if (state.secondsLeft <= 0) {
+          clearInterval(state.timerId);
+          finishQuiz();
+        }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const answeredTotal = state.answers.filter((a) => a !== null).length;
+
+      questionCounter.textContent = `Question ${state.currentIndex + 1} of ${QUESTIONS.length}`;
+      progressFill.style.width = `${((state.currentIndex + 1) / QUESTIONS.length) * 100}%`;
+      questionCategory.textContent = q.category;
+      questionText.textContent = `${state.currentIndex + 1}. ${q.question}`;
+      answeredCount.textContent = `${answeredTotal} / ${QUESTIONS.length} answered`;
+
+      optionsList.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn" + (state.answers[state.currentIndex] === idx ? " selected" : "");
+        btn.innerHTML = `<span class="option-letter">${LETTERS[idx]}</span><span>${opt}</span>`;
+        btn.addEventListener("click", () => {
+          state.answers[state.currentIndex] = idx;
+          renderQuestion();
+        });
+        optionsList.appendChild(btn);
+      });
+
+      prevBtn.disabled = state.currentIndex === 0;
+      const isLast = state.currentIndex === QUESTIONS.length - 1;
+      nextBtn.classList.toggle("hidden", isLast);
+      submitBtn.classList.toggle("hidden", !isLast);
+
+      renderNavGrid();
+    }
+
+    function renderNavGrid() {
+      navGrid.innerHTML = "";
+      QUESTIONS.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "nav-dot";
+        if (state.answers[idx] !== null) dot.classList.add("answered");
+        if (idx === state.currentIndex) dot.classList.add("current");
+        dot.textContent = String(idx + 1);
+        dot.addEventListener("click", () => {
+          state.currentIndex = idx;
+          renderQuestion();
+        });
+        navGrid.appendChild(dot);
+      });
+    }
+
+    function computeResults() {
+      let correctCount = 0;
+      const categories = {};
+
+      QUESTIONS.forEach((q, idx) => {
+        if (!categories[q.category]) {
+          categories[q.category] = { correct: 0, total: 0 };
+        }
+        categories[q.category].total += 1;
+        if (state.answers[idx] === q.answer) {
+          correctCount += 1;
+          categories[q.category].correct += 1;
+        }
+      });
+
+      return { correctCount, categories };
+    }
+
+    function finishQuiz() {
+      clearInterval(state.timerId);
+      state.finishedSecondsUsed = TOTAL_SECONDS - Math.max(0, state.secondsLeft);
+
+      quizScreen.classList.add("hidden");
+      confirmModal.classList.add("hidden");
+      resultsScreen.classList.remove("hidden");
+
+      const { correctCount, categories } = computeResults();
+      const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+      const passed = correctCount >= PASS_SCORE;
+
+      resultBadge.textContent = passed ? "PASSED" : "NEEDS IMPROVEMENT";
+      resultBadge.className = "status-badge " + (passed ? "status-pass" : "status-fail");
+      resultScore.textContent = `${correctCount} / ${QUESTIONS.length} (${pct}%)`;
+      const contactPart = state.candidateContact ? ` • ${state.candidateContact}` : "";
+      resultMeta.textContent = `${state.candidateName}${contactPart} • Time: ${formatTime(state.finishedSecondsUsed)}`;
+
+      categoryBreakdown.innerHTML = "";
+      Object.entries(categories).forEach(([catName, stats]) => {
+        const catPct = Math.round((stats.correct / stats.total) * 100);
+        const row = document.createElement("div");
+        row.innerHTML = `
+          <div class="cat-row-head">
+            <span>${catName}</span>
+            <span>${stats.correct}/${stats.total} (${catPct}%)</span>
+          </div>
+          <div class="cat-bar-track">
+            <div class="cat-bar-fill" style="width: ${catPct}%"></div>
+          </div>
+        `;
+        categoryBreakdown.appendChild(row);
+      });
+
+      state.reviewFilter = "all";
+      filterAllBtn.classList.add("active");
+      filterWrongBtn.classList.remove("active");
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      reviewList.innerHTML = "";
+      const items = QUESTIONS.map((q, idx) => ({ q, idx, userAns: state.answers[idx] }))
+        .filter((item) => state.reviewFilter === "all" || item.userAns !== item.q.answer);
+
+      if (items.length === 0) {
+        reviewList.innerHTML = `<p style="color: var(--success); font-weight: 600;">Perfect score! No incorrect answers to review.</p>`;
+        return;
+      }
+
+      items.forEach(({ q, idx, userAns }) => {
+        const isCorrect = userAns === q.answer;
+        const userText = userAns !== null ? `${LETTERS[userAns]}. ${q.options[userAns]}` : "Not answered";
+        const correctText = `${LETTERS[q.answer]}. ${q.options[q.answer]}`;
+
+        const div = document.createElement("div");
+        div.className = "review-item " + (isCorrect ? "correct" : "incorrect");
+        div.innerHTML = `
+          <div class="review-q">${idx + 1}. ${q.question}</div>
+          <div class="review-meta">
+            <strong>Your answer:</strong> <span style="color: ${isCorrect ? "var(--success)" : "var(--danger)"}">${userText}</span>
+            ${isCorrect ? "" : `<br><strong>Correct answer:</strong> <span style="color: var(--success)">${correctText}</span>`}
+          </div>
+          <div class="review-exp">${q.explanation}</div>
+        `;
+        reviewList.appendChild(div);
+      });
+    }
+
+    // Event Listeners
+    startBtn.addEventListener("click", () => {
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameError.classList.remove("hidden");
+        nameInput.focus();
+        return;
+      }
+      nameError.classList.add("hidden");
+      state.candidateName = name;
+      state.candidateContact = contactInput.value.trim();
+      state.currentIndex = 0;
+      state.answers = Array(QUESTIONS.length).fill(null);
+      state.secondsLeft = TOTAL_SECONDS;
+      timerPill.classList.remove("urgent");
+      timerDisplay.textContent = formatTime(state.secondsLeft);
+
+      startScreen.classList.add("hidden");
+      resultsScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+
+      renderQuestion();
+      startTimer();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < QUESTIONS.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      }
+    });
+
+    submitBtn.addEventListener("click", () => {
+      const unanswered = state.answers.filter((a) => a === null).length;
+      confirmModalBody.textContent = unanswered > 0
+        ? `You still have ${unanswered} unanswered question(s). Do you want to submit now?`
+        : "You have answered all 20 questions. Submit your acceptance test now?";
+      confirmModal.classList.remove("hidden");
+    });
+
+    modalCancelBtn.addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+    });
+
+    modalConfirmBtn.addEventListener("click", () => {
+      finishQuiz();
+    });
+
+    filterAllBtn.addEventListener("click", () => {
+      state.reviewFilter = "all";
+      filterAllBtn.classList.add("active");
+      filterWrongBtn.classList.remove("active");
+      renderReviewList();
+    });
+
+    filterWrongBtn.addEventListener("click", () => {
+      state.reviewFilter = "wrong";
+      filterWrongBtn.classList.add("active");
+      filterAllBtn.classList.remove("active");
+      renderReviewList();
+    });
+
+    copyResultBtn.addEventListener("click", () => {
+      const { correctCount } = computeResults();
+      const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+      const status = correctCount >= PASS_SCORE ? "PASSED" : "NEEDS IMPROVEMENT";
+      const summary = [
+        "The Maipel Life Hotel — Kitchen Assistant Acceptance Test",
+        `Candidate: ${state.candidateName}`,
+        state.candidateContact ? `Contact: ${state.candidateContact}` : null,
+        `Score: ${correctCount}/20 (${pct}%) — ${status}`,
+        `Time Used: ${formatTime(state.finishedSecondsUsed)}`
+      ].filter(Boolean).join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary).then(
+          () => showToast("Result summary copied!"),
+          () => fallbackCopy(summary)
+        );
+      } else {
+        fallbackCopy(summary);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Result summary copied!");
+      } catch (e) {
+        showToast("Copy failed — please take a screenshot.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    retakeBtn.addEventListener("click", () => {
+      resultsScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
